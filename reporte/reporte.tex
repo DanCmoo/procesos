@@ -1,112 +1,169 @@
-\documentclass[10pt,a4paper]{article}
-\usepackage[margin=1.65cm]{geometry}
+\documentclass[conference,letterpaper]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[spanish,es-nodecimaldot]{babel}
-\usepackage{lmodern,microtype}
-\usepackage{amsmath,amssymb,graphicx,booktabs,caption,titlesec}
+\usepackage{amsmath,amssymb,graphicx,booktabs,float}
 \usepackage[hidelinks]{hyperref}
 
-\addto\captionsspanish{\renewcommand{\tablename}{Cuadro}}
-\captionsetup{font=small,labelfont=bf,skip=3pt}
-\renewcommand{\thesection}{4.\arabic{section}}
-\titleformat{\section}{\large\bfseries}{\thesection.}{0.45em}{}
-\titlespacing*{\section}{0pt}{8pt}{4pt}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
-\setlength{\abovedisplayskip}{5pt}
-\setlength{\belowdisplayskip}{5pt}
-\raggedbottom
+\addto\captionsspanish{\renewcommand{\figurename}{Figura}\renewcommand{\tablename}{Cuadro}}
+\hypersetup{pdftitle={Réplicas para el portal de matrículas bajo tráfico estocástico},
+            pdfauthor={Daniel Camacho}}
+\newcommand{\ic}[2]{\shortstack{$#1$\\$[#2]$}}
+\newcommand{\datos}[2]{\shortstack{$#1$\\$#2$}}
+
+\title{Réplicas para el portal de matrículas\\ bajo tráfico estocástico}
+\author{\IEEEauthorblockN{Daniel Camacho}
+\IEEEauthorblockA{Código estudiantil: 20231020046\\
+Repositorio: \url{https://github.com/DanCmoo/procesos}\\
+Video explicativo: [Enlace a YouTube]}}
 
 \begin{document}
-
-\section{Título}
-
-{\LARGE\bfseries Réplicas para el portal de matrículas bajo tráfico estocástico\par}
-\vspace{4pt}
-\textbf{Autores:} [Nombres] \quad
-\textbf{Video explicativo:} [Enlace a YouTube]\\
-\textbf{Repositorio del código:} \href{https://github.com/DanCmoo/procesos}{DanCmoo/procesos}
+\maketitle
 
 \section{Modelo}
 
-Durante los primeros 600 s de matrículas, la tasa $\lambda(t)$ en peticiones/s sigue
-\[
-\lambda(t)=m(t)e^{X(t)},\qquad
-m(t)=8+17\exp\!\left[-\left(\frac{t-180}{120}\right)^2\right].
-\]
-La curva base alcanza 25 peticiones/s a los 180 s. Modelamos las fluctuaciones con
-\[
-dX_t=-\theta X_t\,dt+\sigma\,dB_t,\quad
-\theta=1/60\ \mathrm{s}^{-1},\quad \sigma=0.04,\quad
-X_0\sim\mathcal N(0,\sigma^2/(2\theta)).
-\]
-El parámetro $\theta$ gobierna cuánto persiste una ráfaga. Al duplicarlo, el tiempo característico $1/\theta$ pasa de 60 a 30 s y la varianza estacionaria cae de 0.048 a 0.024. El parámetro $\sigma$ mide la volatilidad instantánea de las recargas y reintentos. Si lo duplicamos, los choques en $X$ duplican su amplitud y la varianza sube a 0.192, con la misma persistencia.
+Modelamos la tasa $\lambda(t)$, en peticiones/s, durante los primeros diez minutos de matrículas mediante
+\begin{equation}
+\begin{aligned}
+\lambda(t)&=m(t)e^{X(t)}, & 0\le t\le600\ \mathrm{s},\\
+m(t)&=8+17\exp\!\left[-\left(\frac{t-180}{120}\right)^2\right].
+\end{aligned}
+\label{eq:trafico}
+\end{equation}
+La curva base de \eqref{eq:trafico} alcanza 25 peticiones/s a los 180 s. Modelamos las fluctuaciones con Ornstein--Uhlenbeck:
+\begin{equation}
+\begin{aligned}
+dX_t&=-\theta X_t\,dt+\sigma\,dB_t,\\
+\theta&=1/60\ \mathrm{s}^{-1},\quad \sigma=0.04,\\
+X_0&\sim\mathcal N(0,\sigma^2/(2\theta)).
+\end{aligned}
+\label{eq:ou}
+\end{equation}
+El parámetro $\theta$ gobierna cuánto persiste una ráfaga. Al duplicarlo, el tiempo característico $1/\theta$ pasa de 60 a 30 s y la varianza estacionaria de \eqref{eq:ou} cae de 0.048 a 0.024. El parámetro $\sigma$ mide la volatilidad instantánea de las recargas y reintentos. Al duplicarlo, duplicamos la amplitud de los choques en $X$ y la varianza sube a 0.192. La persistencia sigue siendo de 60 s.
 
-Discretizamos con Euler--Maruyama [1] en 6000 pasos de $\Delta t=0.1$ s:
-\[
-X_{n+1}=(1-\theta\Delta t)X_n+\sigma\sqrt{\Delta t}\,Z_n,
-\qquad Z_n\overset{\mathrm{iid}}{\sim}\mathcal N(0,1).
-\]
-Validamos Monte Carlo con $10^5$ muestras de la normal estacionaria. Para estudiar la saturación, simulamos 1000 aperturas y reutilizamos las trayectorias con $c=2,\ldots,7$ réplicas. Registramos si $\lambda(t_n)>8c$ en algún punto, el tiempo acumulado sobre el umbral y el área del exceso. Usamos intervalos del 95\% de Wilson [2] para la proporción y $\bar{x}\pm1.96\,s/\sqrt N$ para las dos medias.
+Discretizamos \eqref{eq:ou} con Euler--Maruyama \cite{higham} en 6000 pasos de $\Delta t=0.1$ s:
+\begin{equation}
+\begin{aligned}
+X_{n+1}&=(1-\theta\Delta t)X_n+\sigma\sqrt{\Delta t}\,Z_n,\\
+Z_n&\overset{\mathrm{iid}}{\sim}\mathcal N(0,1).
+\end{aligned}
+\label{eq:euler}
+\end{equation}
+Para validar Monte Carlo, muestreamos la normal estacionaria $10^5$ veces. Simulamos después 1000 aperturas con \eqref{eq:euler} y reutilizamos las trayectorias para evaluar de 2 a 7 réplicas. Buscamos cruces del umbral $8c$ en los 6001 puntos. Estimamos el tiempo en saturación $T_c$ y las peticiones excedentes $E_c$ en los 6000 intervalos:
+\begin{equation}
+\begin{aligned}
+T_c&\approx\Delta t\sum_{n=0}^{5999}\mathbf{1}_{\{\lambda(t_n)>8c\}},\\
+E_c&\approx\Delta t\sum_{n=0}^{5999}\max\{\lambda(t_n)-8c,0\}.
+\end{aligned}
+\label{eq:metricas}
+\end{equation}
+Para las medias de \eqref{eq:metricas}, el intervalo del 95\% usa la desviación estándar muestral $s$:
+\begin{equation}
+\bar x\pm1.96\,\frac{s}{\sqrt N}.
+\label{eq:media}
+\end{equation}
+Para la proporción $\hat p$ de aperturas con algún cruce usamos los límites de Wilson \cite{wilson}:
+\begin{equation}
+L,U=\frac{\hat p+\frac{z^2}{2N}\ \pm\
+z\sqrt{\frac{\hat p(1-\hat p)}{N}+\frac{z^2}{4N^2}}}{1+\frac{z^2}{N}},
+\qquad z=1.96.
+\label{eq:wilson}
+\end{equation}
+$L$ toma el signo menos y $U$ toma el signo más.
 
 \section{Resultados}
 
-\textbf{Difusión.} En la Figura~\ref{fig:trayectorias}, la separación respecto a la base crece cuando sube $m(t)$, porque $e^{X(t)}$ actúa como multiplicador. Comparamos en el Cuadro~\ref{tab:varianza} la dispersión entre 1000 trayectorias con la varianza estacionaria. Ambos errores relativos quedan por debajo de la referencia de muestreo $\sqrt{2/1000}\approx4.47\%$.
+\subsection{Difusión}
+En la Figura~\ref{fig:trayectorias}, la separación respecto a la base crece cuando sube $m(t)$, porque $e^{X(t)}$ actúa como multiplicador. Comparamos en el Cuadro~\ref{tab:varianza} la dispersión entre 1000 trayectorias con la varianza estacionaria $v$. Ambos errores relativos quedan por debajo de la referencia de muestreo:
+\begin{equation}
+e_{\mathrm{rel}}=\frac{|S^2-v|}{v},\qquad
+\sqrt{2/N}\approx 4.47\%.
+\label{eq:error-varianza}
+\end{equation}
 
-{\centering
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.96\linewidth]{fig1_trayectorias.png}
-\captionof{figure}{Cinco aperturas simuladas y curva base. El punto marcado indica el pico de $m(t)$.}\label{fig:trayectorias}
-\par}
+\caption{Cinco aperturas simuladas y curva base. El punto marcado indica el pico de $m(t)$.}\label{fig:trayectorias}
+\end{figure}
 
-{\centering\small
-\captionof{table}{Verificación de la varianza estacionaria de $X$.}\label{tab:varianza}
+\begin{table}[H]
+\caption{Verificación de la varianza estacionaria de $X$.}\label{tab:varianza}
+\centering
 \begin{tabular}{@{}rrrr@{}}
 \toprule
-Tiempo (s) & Varianza teórica & Varianza muestral & Error relativo \\
+Tiempo (s) & Teórica & Muestral & Error relativo \\
 \midrule
 300 & 0.048000 & 0.048929 & 1.94\% \\
 600 & 0.048000 & 0.046473 & 3.18\% \\
 \bottomrule
-\end{tabular}\par}
+\end{tabular}
+\end{table}
 
 \newpage
 
-\textbf{Validación de Monte Carlo.} Para $P(X(600)>0.2)$, el valor exacto es $p=0.180655$. Con $N=10^5$, obtuvimos $\hat p=0.181860$ y un intervalo de Wilson de $[0.179481,\,0.184263]$. Los cinco intervalos contienen a $p$. En la Figura~\ref{fig:convergencia}, la semiamplitud cae con pendiente $-0.492$, cerca del orden $1/\sqrt N$. El error absoluto tiene pendiente $-0.451$ y repunta en la última muestra.
+\subsection{Validación de Monte Carlo}
 
-{\centering
+Usamos como referencia la cola de la normal estacionaria:
+\begin{equation}
+p=P(X(600)>0.2)=1-\Phi\!\left(\frac{0.2}{\sqrt{0.048}}\right).
+\label{eq:cola}
+\end{equation}
+El valor exacto de \eqref{eq:cola} es $p=0.180655$. Con $N=10^5$, obtuvimos $\hat p=0.181860$ y un intervalo de Wilson de $[0.179481,\,0.184263]$. Los cinco intervalos obtenidos con \eqref{eq:wilson} contienen a $p$. En la Figura~\ref{fig:convergencia}, la semiamplitud cae con pendiente $-0.492$, cerca del orden $1/\sqrt N$. El error absoluto tiene pendiente $-0.451$ y repunta en la última muestra.
+
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.84\linewidth]{fig2_montecarlo.png}
-\captionof{figure}{Error absoluto y semiamplitud de Wilson frente a la referencia $C/\sqrt N$.}\label{fig:convergencia}
-\par}
+\caption{Error absoluto y semiamplitud de Wilson frente a la referencia $C/\sqrt N$.}\label{fig:convergencia}
+\end{figure}
 
-\textbf{Capacidad.} El Cuadro~\ref{tab:saturacion} muestra cómo disminuyen tanto la frecuencia como la duración de los episodios cuando aumentamos la capacidad. Promediamos el tiempo y el exceso entre todas las aperturas, incluidas las que registraron cero.
+\subsection{Saturación del servidor}
+El Cuadro~\ref{tab:saturacion} muestra cómo disminuyen tanto la frecuencia como la duración de los episodios cuando aumentamos la capacidad. Promediamos el tiempo y el exceso entre todas las aperturas, incluidas las que registraron cero.
 
-{\centering\small
-\captionof{table}{Saturación por número de réplicas. Cada estimación va seguida de su IC del 95\%.}\label{tab:saturacion}
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}rrrrr@{}}
+\begin{table}[H]
+\caption{Saturación por número de réplicas. Cada estimación va seguida de su IC del 95\%.}\label{tab:saturacion}
+\centering
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}crrr@{}}
 \toprule
-$c$ & Umbral (pet/s) & Probabilidad (\%), Wilson & Tiempo medio (s) & Exceso medio (pet.) \\
+\shortstack{$c$\\Umbral\\(pet/s)} & \shortstack{Prob. (\%)\\Wilson} & \shortstack{Tiempo\\(s)} & \shortstack{Exceso\\(pet.)} \\
 \midrule
-2 & 16 & $100.00\ [99.62,\,100.00]$ & $203.4941\ [200.7934,\,206.1948]$ & $1360.8655\ [1319.2683,\,1402.4627]$ \\
-3 & 24 & $94.80\ [93.24,\,96.01]$ & $68.1454\ [65.1291,\,71.1617]$ & $311.8699\ [289.3889,\,334.3508]$ \\
-4 & 32 & $48.70\ [45.61,\,51.80]$ & $11.6187\ [10.2663,\,12.9711]$ & $42.3483\ [35.3241,\,49.3724]$ \\
-5 & 40 & $11.60\ [9.76,\,13.73]$ & $1.2590\ [0.9135,\,1.6045]$ & $3.6238\ [2.1363,\,5.1114]$ \\
-6 & 48 & $1.20\ [0.69,\,2.09]$ & $0.0649\ [0.0031,\,0.1267]$ & $0.1667\ [-0.0470,\,0.3803]$ \\
-7 & 56 & $0.20\ [0.05,\,0.73]$ & $0.0024\ [-0.0009,\,0.0057]$ & $0.0012\ [-0.0007,\,0.0032]$ \\
+\datos{2}{16} & \ic{100.00}{99.62,\,100.00} & \ic{203.4941}{200.7934,\,206.1948} & \ic{1360.8655}{1319.2683,\,1402.4627} \\
+\datos{3}{24} & \ic{94.80}{93.24,\,96.01} & \ic{68.1454}{65.1291,\,71.1617} & \ic{311.8699}{289.3889,\,334.3508} \\
+\datos{4}{32} & \ic{48.70}{45.61,\,51.80} & \ic{11.6187}{10.2663,\,12.9711} & \ic{42.3483}{35.3241,\,49.3724} \\
+\datos{5}{40} & \ic{11.60}{9.76,\,13.73} & \ic{1.2590}{0.9135,\,1.6045} & \ic{3.6238}{2.1363,\,5.1114} \\
+\datos{6}{48} & \ic{1.20}{0.69,\,2.09} & \ic{0.0649}{0.0031,\,0.1267} & \ic{0.1667}{-0.0470,\,0.3803} \\
+\datos{7}{56} & \ic{0.20}{0.05,\,0.73} & \ic{0.0024}{-0.0009,\,0.0057} & \ic{0.0012}{-0.0007,\,0.0032} \\
 \bottomrule
-\end{tabular}\par}
-{\small Con pocos cruces, la aproximación normal puede dar un límite inferior negativo para una media.\par}
+\end{tabular}
+\end{table}
+Con pocos cruces, el intervalo normal de \eqref{eq:media} puede dar un límite inferior negativo para una media.
+
+\newpage
 
 \section{Conclusiones}
 
-Elegimos \textbf{6 réplicas}. Con un umbral de 48 peticiones/s, se saturaron 12 de 1000 aperturas (1.20\%). El límite superior de Wilson fue 2.09\%, por debajo del 5\%, mientras que con 5 réplicas llegó a 13.73\%. Con seis, el tiempo medio en saturación fue de 0.0649 s y el exceso medio, de 0.1667 peticiones.
+Elegimos \textbf{6 réplicas}. Aplicamos la regla
+\begin{equation}
+c^\star=\min\{c\in\{2,\ldots,7\}: U_c<0.05\},
+\label{eq:decision}
+\end{equation}
+donde $U_c$ es el extremo superior de \eqref{eq:wilson}. Con un umbral de 48 peticiones/s, se saturaron 12 de 1000 aperturas (1.20\%). El límite superior de Wilson fue 2.09\%, por debajo del 5\%, mientras que con 5 réplicas llegó a 13.73\%. Los umbrales menores tampoco cumplen \eqref{eq:decision}. Con seis, el tiempo medio en saturación fue de 0.0649 s y el exceso medio, de 0.1667 peticiones.
 
-El cálculo determinista recomienda \textbf{4 réplicas}, pues $8\times4=32\ge25$. Aun así, el 48.70\% de las aperturas simuladas cruzó el umbral con cuatro réplicas. La convexidad de $e^X$ amplifica más las subidas de lo que amortigua las caídas. Además, la persistencia de 60 s sostiene ráfagas alrededor del pico y basta un cruce en cualquier momento de los diez minutos. La malla de 0.1 s puede omitir cruces entre puntos.
+Con el pico de \eqref{eq:trafico}, el análisis determinista recomienda \textbf{4 réplicas}:
+\begin{equation}
+c_{\mathrm{det}}=\left\lceil\frac{25}{8}\right\rceil=4.
+\label{eq:determinista}
+\end{equation}
+Aun así, el 48.70\% de las aperturas simuladas cruzó el umbral con cuatro réplicas. La convexidad de $e^X$ amplifica más las subidas de lo que amortigua las caídas. Además, la persistencia de 60 s sostiene ráfagas alrededor del pico y basta un cruce en cualquier momento de los diez minutos. La malla de 0.1 s puede omitir cruces entre puntos.
 
-\vspace{4pt}
-{\footnotesize
-[1] D. J. Higham, \href{https://doi.org/10.1137/S0036144500378302}{\textit{An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations}}, SIAM Review, 43(3), 2001.\par
-[2] E. B. Wilson, \href{https://doi.org/10.1080/01621459.1927.10502953}{\textit{Probable Inference, the Law of Succession, and Statistical Inference}}, JASA, 22(158), 1927.\par}
+\begin{thebibliography}{2}
+\bibitem{higham}
+D. J. Higham, \href{https://doi.org/10.1137/S0036144500378302}{\emph{An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations}},
+SIAM Review, vol. 43, no. 3, pp. 525--546, 2001.
+\bibitem{wilson}
+E. B. Wilson, \href{https://doi.org/10.1080/01621459.1927.10502953}{\emph{Probable Inference, the Law of Succession, and Statistical Inference}},
+Journal of the American Statistical Association, vol. 22, no. 158, pp. 209--212, 1927.
+\end{thebibliography}
 
 \end{document}
