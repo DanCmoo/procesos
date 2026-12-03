@@ -8,8 +8,8 @@
 \addto\captionsspanish{\renewcommand{\figurename}{Figura}\renewcommand{\tablename}{Cuadro}}
 \hypersetup{pdftitle={Réplicas para el portal de matrículas bajo tráfico estocástico},
             pdfauthor={Daniel Camacho}}
-\newcommand{\ic}[2]{\shortstack{$#1$\\$[#2]$}}
-\newcommand{\datos}[2]{\shortstack{$#1$\\$#2$}}
+\newcommand{\ic}[2]{\shortstack{$#1$\\{\scriptsize $[#2]$}}}
+\newcommand{\valor}[1]{\shortstack{$#1$\\{\scriptsize\phantom{$0$}}}}
 
 \title{Réplicas para el portal de matrículas\\ bajo tráfico estocástico}
 \author{\IEEEauthorblockN{Daniel Camacho}
@@ -121,21 +121,26 @@ El valor exacto de \eqref{eq:cola} es $p=0.180655$. Con $N=10^5$, obtuvimos $\ha
 El Cuadro~\ref{tab:saturacion} muestra cómo disminuyen tanto la frecuencia como la duración de los episodios cuando aumentamos la capacidad. Promediamos el tiempo y el exceso entre todas las aperturas, incluidas las que registraron cero.
 
 \begin{table}[H]
-\caption{Saturación por número de réplicas. Cada estimación va seguida de su IC del 95\%.}\label{tab:saturacion}
+\caption{Saturación por número de réplicas. Los IC del 95\% figuran debajo de cada estimación.}\label{tab:saturacion}
 \centering
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}crrr@{}}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ccccc@{}}
 \toprule
-\shortstack{$c$\\Umbral\\(pet/s)} & \shortstack{Prob. (\%)\\Wilson} & \shortstack{Tiempo\\(s)} & \shortstack{Exceso\\(pet.)} \\
+\shortstack{$c$\\\phantom{(s)}} & \shortstack{Umbral\\(pet/s)} & \shortstack{Prob.\\(\%)} & \shortstack{Tiempo\\(s)} & \shortstack{Exceso\\(pet.)} \\
 \midrule
-\datos{2}{16} & \ic{100.00}{99.62,\,100.00} & \ic{203.4941}{200.7934,\,206.1948} & \ic{1360.8655}{1319.2683,\,1402.4627} \\
-\datos{3}{24} & \ic{94.80}{93.24,\,96.01} & \ic{68.1454}{65.1291,\,71.1617} & \ic{311.8699}{289.3889,\,334.3508} \\
-\datos{4}{32} & \ic{48.70}{45.61,\,51.80} & \ic{11.6187}{10.2663,\,12.9711} & \ic{42.3483}{35.3241,\,49.3724} \\
-\datos{5}{40} & \ic{11.60}{9.76,\,13.73} & \ic{1.2590}{0.9135,\,1.6045} & \ic{3.6238}{2.1363,\,5.1114} \\
-\datos{6}{48} & \ic{1.20}{0.69,\,2.09} & \ic{0.0649}{0.0031,\,0.1267} & \ic{0.1667}{-0.0470,\,0.3803} \\
-\datos{7}{56} & \ic{0.20}{0.05,\,0.73} & \ic{0.0024}{-0.0009,\,0.0057} & \ic{0.0012}{-0.0007,\,0.0032} \\
+\valor{2} & \valor{16} & \ic{100.00}{99.62,\,100.00} & \ic{203.4941}{200.7934,\,206.1948} & \ic{1360.8655}{1319.2683,\,1402.4627} \\
+\addlinespace[3pt]
+\valor{3} & \valor{24} & \ic{94.80}{93.24,\,96.01} & \ic{68.1454}{65.1291,\,71.1617} & \ic{311.8699}{289.3889,\,334.3508} \\
+\addlinespace[3pt]
+\valor{4} & \valor{32} & \ic{48.70}{45.61,\,51.80} & \ic{11.6187}{10.2663,\,12.9711} & \ic{42.3483}{35.3241,\,49.3724} \\
+\addlinespace[3pt]
+\valor{5} & \valor{40} & \ic{11.60}{9.76,\,13.73} & \ic{1.2590}{0.9135,\,1.6045} & \ic{3.6238}{2.1363,\,5.1114} \\
+\addlinespace[3pt]
+\valor{6} & \valor{48} & \ic{1.20}{0.69,\,2.09} & \ic{0.0649}{0.0031,\,0.1267} & \ic{0.1667}{-0.0470,\,0.3803} \\
+\addlinespace[3pt]
+\valor{7} & \valor{56} & \ic{0.20}{0.05,\,0.73} & \ic{0.0024}{-0.0009,\,0.0057} & \ic{0.0012}{-0.0007,\,0.0032} \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 Con pocos cruces, el intervalo normal de \eqref{eq:media} puede dar un límite inferior negativo para una media.
 
